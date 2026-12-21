@@ -81,6 +81,7 @@ struct QuizView: View {
     @Environment(\.colorScheme) private var colorScheme
     /// Apple's rating sheet. Asking is all this can do; whether it appears is Apple's.
     @Environment(\.requestReview) private var requestReview
+    @Environment(\.openURL) private var openURL
 
     /// The money. A staged run gets one that remembers nothing, so the gallery shows the
     /// same numbers every time and a photograph of the game can never spend, add to or
@@ -518,11 +519,44 @@ struct QuizView: View {
                     pill("Menu", action: leave)
                 }
             }
+
+            rateLink
         }
         .padding(.horizontal, 30)
         .padding(.vertical, 28)
         .background(card)
         .padding(28)
+    }
+
+    /// A quiet way to the review form, under the pills rather than one of them: rating
+    /// the app is not what anybody came to the end of a round to do next.
+    ///
+    /// Apple's own sheet is asked for as well — see `askForARating` — but the phone
+    /// decides whether that appears, and this always works. It waits until somebody has
+    /// played enough to have an opinion, and stays away while the last tip is on the
+    /// card, which is one thing to read already.
+    @ViewBuilder
+    private var rateLink: some View {
+        if AppStore.offersRating(afterRounds: bank.wallet.rounds),
+           tutorial.step != .money,
+           let url = AppStore.reviewURL {
+            Button {
+                count(.ratingPageOpened(from: "summary"))
+                openURL(url)
+            } label: {
+                Text("Rate the app")
+                    .font(.system(size: 13, weight: .medium))
+                    .underline()
+                    .foregroundStyle(palette.inkSoft)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            // The room a thumb needs, without the card growing by all of it.
+            .padding(.vertical, -10)
+            .accessibilityHint("Opens the App Store")
+        }
     }
 
     /// The score, handed to whatever the phone can send it with. Dressed as a pill so
@@ -1051,7 +1085,9 @@ struct QuizView: View {
     /// Never on a staged run: a photograph of the game must not have a system sheet in
     /// it, and the staged wallet's round count is whatever the gallery needed anyway.
     private func askForARating() {
-        guard stage == nil, bank.wallet.rounds == 3 || bank.wallet.rounds == 10 else { return }
+        guard stage == nil,
+              bank.wallet.rounds == AppStore.roundsBeforeRating || bank.wallet.rounds == 10
+        else { return }
         count(.ratingAsked(afterRounds: bank.wallet.rounds))
         Task {
             try? await Task.sleep(for: .seconds(1.5))

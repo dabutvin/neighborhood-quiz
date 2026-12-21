@@ -82,4 +82,13 @@ final class AppStoreTests: XCTestCase {
     func testTheNameIsTheListingsName() {
         XCTAssertEqual(AppStore.name, "NYC Neighborhoods: Map Quiz")
     }
+
+    // MARK: - Asking to be rated
+
+    func testTheRatingLinkWaitsForTheThirdRoundAndThenStays() {
+        XCTAssertFalse(AppStore.offersRating(afterRounds: 0))
+        XCTAssertFalse(AppStore.offersRating(afterRounds: 2))
+        XCTAssertTrue(AppStore.offersRating(afterRounds: 3))
+        XCTAssertTrue(AppStore.offersRating(afterRounds: 40))
+    }
 }

@@ -107,7 +107,7 @@ final class AnalyticsTests: XCTestCase {
     func testFlushingSendsWhateverIsInHand() {
         let (analytics, sink, _) = newAnalytics()
         analytics.record(.settingsOpened)
-        analytics.record(.ratingPageOpened)
+        analytics.record(.ratingPageOpened(from: "settings"))
 
         analytics.flush()
 
@@ -127,7 +127,7 @@ final class AnalyticsTests: XCTestCase {
 
         analytics.record(.settingsOpened)
         analytics.flush()
-        analytics.record(.ratingPageOpened)
+        analytics.record(.ratingPageOpened(from: "settings"))
         analytics.flush()
 
         XCTAssertEqual(sink.identities.count, 2)
@@ -351,7 +351,7 @@ final class AnalyticsTests: XCTestCase {
             .dataCleared,
             .analyticsSwitched(on: false),
             .ratingAsked(afterRounds: 3),
-            .ratingPageOpened,
+            .ratingPageOpened(from: "summary"),
             .tutorialTip(.pick),
             .tutorialTip(.goes(found: false)),
             .tutorialSkipped(at: .answer),

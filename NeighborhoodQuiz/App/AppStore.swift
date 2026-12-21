@@ -34,6 +34,16 @@ enum AppStore {
         URL(string: "https://apps.apple.com/app/id\(id)" + (review ? "?action=write-review" : ""))
     }
 
+    /// How many rounds somebody plays before the end of one offers a way to rate the
+    /// app: enough to have an opinion. It is also the first time Apple's sheet is asked
+    /// for.
+    static let roundsBeforeRating = 3
+
+    /// Whether the end of a round carries the "Rate the app" link.
+    static func offersRating(afterRounds rounds: Int) -> Bool {
+        rounds >= roundsBeforeRating
+    }
+
     /// The line the end of a round shares: the score, and where it was scored.
     ///
     /// `borough` is where the round was played, and it reads as one of two things — a

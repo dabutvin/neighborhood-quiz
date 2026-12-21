@@ -460,10 +460,12 @@ extension AnalyticsSignal {
         AnalyticsSignal("Rating.asked", ["rounds": String(rounds)], value: Double(rounds))
     }
 
-    /// The store page opened from Settings to leave a rating. A different question from
-    /// the sheet above: that one is the game asking, and this is a player who went looking
-    /// for the box to type in.
-    static let ratingPageOpened = AnalyticsSignal("Rating.pageOpened")
+    /// The store page opened to leave a rating, and from where: `settings` or `summary`,
+    /// the card at the end of a round. A different question from the sheet above: that one
+    /// is the game asking, and this is a player who pressed something to get there.
+    static func ratingPageOpened(from source: String) -> AnalyticsSignal {
+        AnalyticsSignal("Rating.pageOpened", ["from": source])
+    }
 
     /// The word a pick goes under on a chart: the borough's raw name, or `anywhere`.
     static func word(for pick: Wallet.Pick) -> String {
