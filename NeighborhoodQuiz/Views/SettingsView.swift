@@ -108,7 +108,7 @@ struct SettingsView: View {
     /// to Settings to rate the app has asked; the store page always answers.
     private var rate: some View {
         Button {
-            analytics.record(.ratingPageOpened)
+            analytics.record(.ratingPageOpened(from: "settings"))
             if let url = AppStore.reviewURL {
                 openURL(url)
             } else {

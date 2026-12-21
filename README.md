@@ -81,8 +81,10 @@ turns out to be — and when the balance is there and the map is not, it says so
 is no button to press.
 
 The end of a round can be shared — the score, and where it was scored — and Settings has
-a row to rate the app and one to pass it on. Both go through the phone's own sheets;
-nothing is sent by the app itself.
+a row to rate the app and one to pass it on. From the third round on, the end of a round
+has a small "Rate the app" link too, straight to the App Store's review form. All of them
+hand over to the phone — its share sheet, or the App Store; nothing is sent by the app
+itself.
 
 ## The map
 
@@ -253,7 +255,7 @@ A borough bought, which rung of the ladder it was and how many rounds it took. E
 tutorial tip as it comes up, and whether the tips were skipped, finished or asked for
 again — which makes the four of them a funnel. Which
 borough the next round was pointed at, the ladder and settings being opened, the rating
-sheet being asked for, and the privacy switch itself being moved.
+sheet being asked for, the store's review page being opened and from where, and the privacy switch itself being moved.
 
 **What does not go out.** No name, no account, no email, no advertising identifier, no
 vendor identifier, no location, and nothing a player typed — there is no way to type
