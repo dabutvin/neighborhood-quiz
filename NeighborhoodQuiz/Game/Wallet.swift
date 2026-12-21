@@ -59,6 +59,14 @@ struct Wallet: Equatable, Codable {
     /// with everything else.
     private(set) var bests: [String: Int] = [:]
 
+    /// Rounds played to the end in each borough that was bought, keyed like `bests`.
+    /// What says whether a player is still new there.
+    private(set) var visits: [String: Int] = [:]
+
+    /// The daily challenge: today's round and the days running. Here rather than in a
+    /// preference of its own so that "Delete all saved data" clears it with the rest.
+    private(set) var daily = DailyLog()
+
     init() {}
 
     /// A wallet part-way through, for tests and for the screenshot runs.
@@ -133,6 +141,44 @@ struct Wallet: Equatable, Codable {
     /// to Manhattan, and for the same two reasons.
     var pick: Pick {
         anywhere && playable.count > 1 ? .anywhere : .borough(current)
+    }
+
+    /// How many rounds somebody is new to a borough for.
+    static let welcomeRounds = 3
+
+    /// How many welcome rounds a choice has left. Only for a borough that was bought:
+    /// Manhattan is where everybody learns the game, and Anywhere is for somebody who
+    /// has places to be from already.
+    func welcomeLeft(_ pick: Pick) -> Int {
+        guard case .borough(let borough) = pick, bought.contains(borough) else { return 0 }
+        return max(Wallet.welcomeRounds - (visits[pick.key] ?? 0), 0)
+    }
+
+    /// Whether a round of this choice is a welcome one: the well-known places, and paid
+    /// double. A new borough used to pay a fraction of what replaying Manhattan did, so
+    /// the money said to stay at home.
+    func isNewHere(_ pick: Pick) -> Bool { welcomeLeft(pick) > 0 }
+
+    /// What a round pays on top of its score.
+    func bonus(for score: Int, on pick: Pick) -> Int {
+        isNewHere(pick) ? max(score, 0) : 0
+    }
+
+    /// A round of a borough played to the end. Read `bonus` first: this is what uses a
+    /// welcome round up.
+    mutating func visit(_ pick: Pick) {
+        guard isNewHere(pick) else { return }
+        visits[pick.key, default: 0] += 1
+    }
+
+    /// Writes down where a day's challenge has got to, and pays for it if that finished
+    /// it. Paid like any other round, but it sets no best: it is everybody's ten rather
+    /// than a draw of the borough's.
+    @discardableResult
+    mutating func keepDaily(_ round: QuizRound, on day: Int) -> Bool {
+        guard daily.keep(round, on: day) else { return false }
+        earn(round.score)
+        return true
     }
 
     /// What the next borough costs, whichever borough it turns out to be. Nothing once
@@ -243,7 +289,7 @@ struct Wallet: Equatable, Codable {
     // MARK: - Reading it back
 
     private enum CodingKeys: String, CodingKey {
-        case balance, earned, rounds, bought, playing, anywhere, bests
+        case balance, earned, rounds, bought, playing, anywhere, bests, visits, daily
     }
 
     /// Written by hand so that a wallet saved before `playing` existed still reads.
@@ -255,7 +301,10 @@ struct Wallet: Equatable, Codable {
     /// Manhattan, which is where everybody was. `anywhere` arrived later still and is
     /// read the same way: missing means one borough, which is all there used to be.
     /// `bests` came later again, and missing means no round has set one yet.
-    /// Encoding is still the compiler's.
+    /// `visits` and `daily` came with 1.1. A wallet from before then never counted
+    /// visits, so a borough is taken as known if its best is at least half marks, and as
+    /// new otherwise: the players who tried one, scored nothing and left are the ones the
+    /// welcome is for. Encoding is still the compiler's.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         balance = try container.decode(Int.self, forKey: .balance)
@@ -265,5 +314,10 @@ struct Wallet: Equatable, Codable {
         playing = try container.decodeIfPresent(Borough.self, forKey: .playing) ?? .manhattan
         anywhere = try container.decodeIfPresent(Bool.self, forKey: .anywhere) ?? false
         bests = try container.decodeIfPresent([String: Int].self, forKey: .bests) ?? [:]
+        let half = QuizRound.questionCount * (QuizRound.points.first ?? 0) / 2
+        visits = try container.decodeIfPresent([String: Int].self, forKey: .visits)
+            ?? bests.filter { $0.value >= half }.mapValues { _ in Wallet.welcomeRounds }
+        // A challenge that cannot be read is dropped rather than taking the money with it.
+        daily = (try? container.decodeIfPresent(DailyLog.self, forKey: .daily)) ?? DailyLog()
     }
 }

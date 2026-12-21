@@ -31,16 +31,29 @@ final class Bank {
         Bank(defaults: nil, starting: wallet)
     }
 
-    /// Takes the money for a round and, when told what the round was about, writes its
+    /// Takes the money for a round — with the welcome bonus, somewhere new — and, when told what the round was about, writes its
     /// score down against that choice's best. One write for both. Returns whether the
     /// round set a new best.
     @discardableResult
     func earn(_ amount: Int, on pick: Wallet.Pick? = nil) -> Bool {
-        wallet.earn(amount)
+        wallet.earn(amount + (pick.map { wallet.bonus(for: amount, on: $0) } ?? 0))
         var record = false
-        if let pick { record = wallet.record(amount, for: pick) }
+        if let pick {
+            // The best is the score, not the score and the bonus.
+            record = wallet.record(amount, for: pick)
+            wallet.visit(pick)
+        }
         write()
         return record
+    }
+
+    /// Keeps the daily challenge's place after every answer, so that leaving it or
+    /// closing the app cannot be used to have another go. Returns whether it is finished.
+    @discardableResult
+    func keepDaily(_ round: QuizRound, on day: Int) -> Bool {
+        let finished = wallet.keepDaily(round, on: day)
+        write()
+        return finished
     }
 
     @discardableResult

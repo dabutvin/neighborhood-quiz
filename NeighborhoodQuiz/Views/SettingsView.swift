@@ -182,8 +182,8 @@ struct SettingsView: View {
     }
 
     private var whatIsCounted: String {
-        "Which neighborhoods get asked and how the rounds go — scores, tries, and which "
-            + "boroughs get bought. It shows which places are too hard. No name, no account, "
+        "Which neighborhoods get asked, what gets picked, and how the rounds go — scores, "
+            + "tries, and which boroughs get bought. It shows which places are too hard. No name, no account, "
             + "no advertising identifier, and nothing that says who you are."
     }
 

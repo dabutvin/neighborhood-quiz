@@ -1,6 +1,6 @@
 # NYC Neighborhoods: Map Quiz — Privacy Policy
 
-*Effective October 4, 2026*
+*Effective December 21, 2026*
 
 NYC Neighborhoods: Map Quiz is a game about finding New York's neighborhoods on a map.
 It has no accounts, no ads and no in-app purchases, and it does not ask for your name,
@@ -9,7 +9,7 @@ email, location, contacts, photos or anything else about you.
 ## What stays on your phone
 
 Your progress — the money you have earned, the boroughs you have bought, your best
-rounds, and whether you have seen the tutorial — is saved on your phone and nowhere
+rounds, the daily challenge, and whether you have seen the tutorial — is saved on your phone and nowhere
 else. It is not sent anywhere. It is included in your phone's own backups (iCloud or
 your computer), the same as any app's saved data, and comes back if you restore from one.
 
@@ -25,7 +25,9 @@ That count is:
 
 - **What happens in the game:** the app being opened; a round starting, finishing or
   being left, with its score; which neighborhood each question was about and on which
-  try it was found, or that it was not; a borough being bought, and which borough the
+  try it was found, or that it was not; for a wrong answer, which neighborhood was
+  picked instead; the daily challenge being started, finished or left, with its score
+  and how many days in a row it has been played; a borough being bought, and which borough the
   next round is about; the tutorial tips being shown, skipped, finished or replayed;
   the app asking for a rating; and the Boroughs screen, Settings, the rating page, the
   anonymous-usage switch and **Delete all saved data** being used.

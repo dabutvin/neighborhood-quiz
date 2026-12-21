@@ -40,6 +40,10 @@ struct QuizView: View {
         case tutorialOver = "tutorial-over"
         /// A first answer that missed, and the tip about tries with its Got it.
         case tutorialGoes = "tutorial-goes"
+        /// The menu just after a first borough was bought, with the welcome still on.
+        case menuNew = "menu-new"
+        /// The end of a daily challenge.
+        case dailyOver = "daily-over"
 
         /// The tip a staged run shows, if it is one of the tutorial's.
         var tip: Tutorial.Step? {
@@ -75,6 +79,15 @@ struct QuizView: View {
             .borough(.bronx): 29, .borough(.statenIsland): 22, .anywhere: 36,
         ]
     )
+
+    /// The gallery's wallet for a player who has just moved to Brooklyn.
+    static let stagedNewcomer: Wallet = {
+        var wallet = Wallet(
+            balance: 34, earned: 234, rounds: 6, bought: [.brooklyn], best: [.borough(.manhattan): 46]
+        )
+        wallet.play(.brooklyn)
+        return wallet
+    }()
 
     var stage: Stage?
 
@@ -113,6 +126,7 @@ struct QuizView: View {
             // every other shot has a career behind it.
             bank = .staged(
                 stage == .menuCity ? QuizView.stagedCity
+                    : stage == .menuNew ? QuizView.stagedNewcomer
                     : stage.tip == nil ? QuizView.stagedWallet : Wallet()
             )
             record = TutorialRecord(defaults: nil)
@@ -132,6 +146,17 @@ struct QuizView: View {
     /// Not set by a first round of a choice: there was nothing to beat, and "New best"
     /// on somebody's first go at Queens would be a compliment for turning up.
     @State private var beatBest = false
+    /// What the round just finished paid on top of its score, for a borough still new.
+    @State private var bonus = 0
+    /// What the round on screen was started as, so a change of pick can tell a round of
+    /// the old one from a round of the new. Nothing for the daily, which is no pick's.
+    @State private var roundPick: Wallet.Pick?
+    /// The day of the daily challenge being played, or nothing for any other round.
+    @State private var dailyDay: Int?
+    /// Today, for the menu. Read again when the app comes back to the front, since a
+    /// phone left overnight on the menu should offer the new day's.
+    @State private var today = Daily.today()
+    @Environment(\.scenePhase) private var scenePhase
     /// The place the round has just settled, held on the map with its name on for a
     /// moment before the next question. Also what stops a fast thumb from answering the
     /// next question before it has read it.
@@ -177,7 +202,7 @@ struct QuizView: View {
     /// bug. The staged wallet owns nothing anyway, so the pills that could move it never
     /// appear; this is the belt to that pair of braces.
     private var home: Borough {
-        guard stage == nil else { return .manhattan }
+        guard stage == nil || stage == .menuNew, dailyDay == nil else { return .manhattan }
         switch bank.wallet.pick {
         case .borough(let borough): return borough
         case .anywhere: return bank.wallet.current
@@ -199,8 +224,9 @@ struct QuizView: View {
         return .city(Set(bank.wallet.playable))
     }
 
-    /// Whether the round runs over every borough rather than one.
-    private var anywhere: Bool { bank.wallet.pick == .anywhere }
+    /// Whether the round runs over every borough rather than one. The daily never does,
+    /// whatever is picked on the menu.
+    private var anywhere: Bool { dailyDay == nil && bank.wallet.pick == .anywhere }
 
     var body: some View {
         ZStack {
@@ -260,7 +286,11 @@ struct QuizView: View {
         .background(palette.water)
         .sheet(item: $overlay) { which in
             switch which {
-            case .boroughs: BoroughsView(bank: bank) { overlay = nil }
+            case .boroughs:
+                BoroughsView(bank: bank, onUnlock: {
+                    overlay = nil
+                    startRound()
+                }) { overlay = nil }
             case .settings:
                 SettingsView(bank: bank, tutorialRecord: record, onHowToPlay: { replayTutorial() }) {
                     overlay = nil
@@ -276,8 +306,14 @@ struct QuizView: View {
         // The *borough* on the map is not what this watches, and must not be: in the
         // anywhere mode it changes mid-round on purpose, every time the question moves
         // from one borough to the other.
-        .onChange(of: bank.wallet.pick) { _, _ in
-            if round != nil { leave() }
+        //
+        // A borough just bought starts its own round before this hears of the move, so a
+        // round that is already the new pick's is left alone.
+        .onChange(of: bank.wallet.pick) { _, pick in
+            if round != nil, roundPick != pick { leave() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { today = Daily.today() }
         }
         // A wallet only ever goes back to empty one way: "Delete all saved data", which
         // erases the tips' record with it. So the tips are asked again, from the record,
@@ -480,7 +516,7 @@ struct QuizView: View {
 
     private func summary(of round: QuizRound) -> some View {
         VStack(spacing: 14) {
-            Text("Round over")
+            Text(dailyDay.map { "Daily #\(Daily.number(of: $0))" } ?? "Round over")
                 .font(MapFont.chrome(size: 30))
                 .foregroundStyle(palette.ink)
 
@@ -493,7 +529,17 @@ struct QuizView: View {
                      : "out of \(Money.text(round.perfectScore))")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(palette.inkSoft)
-                roundBest
+                if dailyDay == nil {
+                    roundBest
+                } else {
+                    streakLine
+                }
+                if bonus > 0 {
+                    Text("+\(Money.text(bonus)) new borough bonus")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(palette.highlightInk)
+                        .padding(.top, 3)
+                }
             }
 
             breakdown(of: round)
@@ -508,7 +554,8 @@ struct QuizView: View {
 
             VStack(spacing: 10) {
                 HStack(spacing: 10) {
-                    pill("Play again", action: startRound)
+                    // There is no again for the daily until tomorrow.
+                    pill(dailyDay == nil ? "Play again" : "Play on", action: startRound)
                     share(round)
                 }
                 HStack(spacing: 10) {
@@ -563,7 +610,8 @@ struct QuizView: View {
     /// it sits beside "Play again" as one of the things you can do next rather than as
     /// a system button that wandered onto the card.
     private func share(_ round: QuizRound) -> some View {
-        let line = AppStore.shareText(score: round.score, of: round.perfectScore, borough: playedWhere)
+        let line = dailyDay.map { AppStore.dailyText(day: $0, round: round) }
+            ?? AppStore.shareText(score: round.score, of: round.perfectScore, borough: playedWhere)
         return ShareLink(item: line) {
             pillLabel("Share")
         }
@@ -608,6 +656,7 @@ struct QuizView: View {
                     .minimumScaleFactor(0.8)
                 whereabouts
                 menuBest
+                welcomeLine
             }
 
             VStack(spacing: 1) {
@@ -625,6 +674,7 @@ struct QuizView: View {
 
             VStack(spacing: 10) {
                 pill("Start", action: startRound)
+                dailyRow
                 HStack(spacing: 10) {
                     pill("Boroughs") {
                         count(.boroughsOpened(from: "menu"))
@@ -703,6 +753,54 @@ struct QuizView: View {
                 .monospacedDigit()
                 .accessibilityLabel("Best round \(Money.text(best))")
         }
+    }
+
+    /// That the borough picked is new and pays double, while it does.
+    @ViewBuilder
+    private var welcomeLine: some View {
+        let left = bank.wallet.welcomeLeft(bank.wallet.pick)
+        if left > 0 {
+            Text(left == 1 ? "New here: double money for 1 more round"
+                 : "New here: double money for \(left) more rounds")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(palette.highlightInk)
+        }
+    }
+
+    /// The daily challenge, on the menu: a way in until it is played, and afterwards the
+    /// score and a way to send it, since there is nothing else to do with it until
+    /// tomorrow.
+    @ViewBuilder
+    private var dailyRow: some View {
+        let log = bank.wallet.daily
+        if log.isFinished(on: today) {
+            if let done = log.round(on: today) {
+                ShareLink(item: AppStore.dailyText(day: today, round: done)) {
+                    pillLabel("Share daily: \(Money.text(done.score))")
+                }
+                .buttonStyle(.plain)
+            }
+        } else {
+            pill(log.round(on: today) == nil ? "Daily challenge" : "Finish the daily", action: startDaily)
+        }
+        if log.streak(on: today) > 1 {
+            Text("\(log.streak(on: today)) days in a row")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(palette.highlightInk)
+                .monospacedDigit()
+        }
+    }
+
+    /// Under the daily's score: the days running, once there is more than one, and that
+    /// everybody had the same ten, which is the reason to send it to somebody.
+    @ViewBuilder
+    private var streakLine: some View {
+        let streak = dailyDay.map { bank.wallet.daily.streak(on: $0) } ?? 0
+        Text(streak > 1 ? "\(streak) DAYS IN A ROW" : "THE SAME TEN FOR EVERYBODY")
+            .font(.system(size: 10, weight: .semibold))
+            .kerning(1.3)
+            .foregroundStyle(palette.highlightInk)
+            .padding(.top, 5)
     }
 
     /// Under the score at the end of a round: that it was a new best, or what the best
@@ -973,13 +1071,21 @@ struct QuizView: View {
         if let stage {
             // Nothing is a round until Start is pressed, and the gallery's shot of the
             // menu is a shot of exactly that.
-            guard stage != .menu, stage != .menuCity else { return }
+            guard stage != .menu, stage != .menuCity, stage != .menuNew else { return }
             var staged = QuizRound(asking: QuizView.showcase.compactMap(QuizView.place(named:)))
             play(&staged, to: stage)
             // A staged round that reached the end is paid like any other, so the wallet
             // on the card agrees with the breakdown above it. The bank is a throwaway,
             // so this goes nowhere near a real player's money.
-            if staged.isFinished { bank.earn(staged.score, on: bank.wallet.pick) }
+            if stage == .dailyOver {
+                // The first challenge there was, so the shot has the same number on it
+                // whatever day it is taken.
+                let day = Daily.dayOne
+                bank.keepDaily(staged, on: day)
+                dailyDay = day
+            } else if staged.isFinished {
+                bank.earn(staged.score, on: bank.wallet.pick)
+            }
             round = staged
             return
         }
@@ -1023,7 +1129,11 @@ struct QuizView: View {
         // the round did and what the screen does next are two plain steps.
         let go = playing.triesUsed
         let worth = QuizRound.points[min(go, QuizRound.points.count - 1)]
+        let wanted = playing.current
         let outcome = playing.guess(picked)
+        if let wanted, outcome == .wrong || outcome == .missed {
+            count(.placeMistaken(wanted, for: picked, go: go))
+        }
 
         // What the card will say about the question that just ended, decided before any
         // of it reaches the screen — and, for a question that did end, what the charts
@@ -1047,12 +1157,27 @@ struct QuizView: View {
         // last question is answered; a view body runs whenever SwiftUI feels like it,
         // and paying from one would pay again on every redraw. Counted after it is paid,
         // so the round count on the signal includes this one.
-        if playing.isFinished {
+        if let dailyDay {
+            // After every answer, not only the last, so that putting it down half-way
+            // and coming back finds it as it was left.
+            let done = bank.keepDaily(playing, on: dailyDay)
+            if done {
+                count(.dailyFinished(playing, streak: bank.wallet.daily.streak(on: dailyDay)))
+            }
+            if playing.isFinished {
+                coach(.roundFinished)
+                if done { askForARating() }
+            }
+        } else if playing.isFinished {
             let pick = bank.wallet.pick
+            let welcome = bank.wallet.isNewHere(pick)
+            bonus = bank.wallet.bonus(for: playing.score, on: pick)
             let standing = bank.wallet.best(for: pick)
             let record = bank.earn(playing.score, on: pick)
             beatBest = record && standing != nil
-            count(.roundFinished(playing, pick: pick, rounds: bank.wallet.rounds, newBest: beatBest))
+            count(.roundFinished(
+                playing, pick: pick, rounds: bank.wallet.rounds, newBest: beatBest, welcome: welcome
+            ))
             coach(.roundFinished)
             askForARating()
         }
@@ -1095,23 +1220,41 @@ struct QuizView: View {
         }
     }
 
-    /// A round from what the wallet asked for: one borough's places, or every open
-    /// borough's places put together. Read at the moment of starting, so a pick made
-    /// on the menu is what the next round is about.
+    /// A round from what the wallet asked for — see `Landmarks.round`. Read at the
+    /// moment of starting, so a pick made on the menu is what the next round is about.
     private func startRound() {
-        let pool: [Place]
-        switch bank.wallet.pick {
-        case .borough(let borough): pool = Place.all(in: borough)
-        case .anywhere: pool = bank.wallet.playable.flatMap(Place.all(in:))
-        }
+        let pick = bank.wallet.pick
+        begin(Landmarks.round(for: bank.wallet), as: pick, day: nil)
+        count(.roundStarted(
+            pick, open: bank.wallet.playable.count, welcome: bank.wallet.isNewHere(pick)
+        ))
+        coach(.roundStarted)
+    }
+
+    /// Today's challenge, from the start or from where it was put down. The day is read
+    /// afresh, and stays the round's own if midnight passes while it is being played.
+    private func startDaily() {
+        let day = Daily.today()
+        today = day
+        let log = bank.wallet.daily
+        guard !log.isFinished(on: day) else { return }
+        let kept = log.round(on: day)
+        begin(kept ?? QuizRound(asking: Daily.places(on: day)), as: nil, day: day)
+        count(.dailyStarted(resumed: kept != nil))
+        coach(.roundStarted)
+    }
+
+    /// Puts a round on the screen.
+    private func begin(_ next: QuizRound, as pick: Wallet.Pick?, day: Int?) {
         // Play again is a way off the end-of-round card as much as Menu is.
         if let round, round.isFinished { coach(.summaryLeft) }
         beatBest = false
+        bonus = 0
         showing = nil
         candidate = nil
-        round = QuizRound(askingAbout: pool)
-        count(.roundStarted(bank.wallet.pick, open: bank.wallet.playable.count))
-        coach(.roundStarted)
+        roundPick = pick
+        dailyDay = day
+        round = next
         // A fresh round starts on the whole borough. Mid-round it never does.
         opening += 1
     }
@@ -1122,6 +1265,9 @@ struct QuizView: View {
     /// A round pays when it is played out — paying for an abandoned one would make
     /// answering the three you knew and walking away a better rate than finishing,
     /// which is the opposite of what the money is for.
+    ///
+    /// The daily is the exception: it is kept where it was, because there is only one of
+    /// it and starting it again would be a second go at the same ten.
     private func leave() {
         // A round left part-way is worth a line on a chart; a finished one has already
         // had its say, and leaving its summary for the menu is not leaving the round.
@@ -1129,7 +1275,9 @@ struct QuizView: View {
             if round.isFinished {
                 coach(.summaryLeft)
             } else {
-                count(.roundLeft(round, pick: bank.wallet.pick))
+                count(dailyDay == nil
+                      ? .roundLeft(round, pick: bank.wallet.pick)
+                      : .dailyLeft(round))
                 coach(.roundLeft)
             }
         }
@@ -1137,7 +1285,9 @@ struct QuizView: View {
             round = nil
             showing = nil
             candidate = nil
+            dailyDay = nil
         }
+        roundPick = nil
         opening += 1
     }
 
@@ -1211,7 +1361,7 @@ struct QuizView: View {
         }
 
         switch stage {
-        case .menu, .menuCity, .asking, .tutorial:
+        case .menu, .menuCity, .menuNew, .asking, .tutorial:
             break
         case .picked, .tutorialPicked:
             candidate = QuizView.place(named: "SoHo")
@@ -1227,7 +1377,7 @@ struct QuizView: View {
             for _ in 0..<2 { if let wanted = round.current { _ = round.guess(wanted) } }
             elsewhere(QuizRound.tries)
             if let given = round.missed.last { showing = .missed(given) }
-        case .over, .tutorialOver:
+        case .over, .tutorialOver, .dailyOver:
             var asked = 0
             while let wanted = round.current {
                 if asked == 4 || asked == 7 {
