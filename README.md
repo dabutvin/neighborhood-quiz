@@ -70,6 +70,19 @@ screen lists each borough's under its name, and the end of a round says "New bes
 when one falls. A first round of a choice sets its best quietly; there was nothing to
 beat.
 
+**The first rounds are easier.** A brand-new player's round opens on three places most
+people find first go. A borough just bought starts a round there and then, and its first
+three rounds ask only about its best-known places and pay double: until 1.1, players
+bought a borough, scored five where they were used to forty, and went back to Manhattan
+because it paid better. `Landmarks.swift` holds the lists. The bonus is money and not
+score, so it never touches a best round.
+
+**The daily challenge** is ten places in Manhattan, the same ten for everybody, once a
+day. There is no server behind it: `Daily.swift` works the ten out from the date, so every
+phone arrives at them on its own, and four days running go through all forty. It keeps its
+place after every answer, so closing the app is not a second go; it pays like any other
+round, counts days in a row, and is shared as a row of squares that gives nothing away.
+
 **All five boroughs are drawn.** Buying one opens it; the menu then offers each you
 have, and one more thing — "Anywhere" — which draws the ten from every borough you have
 open and draws them all on one map, laid out as they sit and north-up, so getting from
@@ -207,6 +220,8 @@ NeighborhoodQuiz/
 │   ├── Borough.swift               # The five, what the next one costs, which are drawn, and how each is turned
 │   ├── Place.swift                 # A neighbourhood anywhere in the city: which borough, which shape
 │   ├── Wallet.swift                # The money, the boroughs bought, and what the next round is about
+│   ├── Landmarks.swift             # The best-known places, and when a round sticks to them
+│   ├── Daily.swift                 # The day's ten, worked out from the date, and the days in a row
 │   ├── Bank.swift                  # The one wallet the app plays with, written down after every change
 │   ├── QuizRound.swift             # Ten places, three tries each, and what the tries are worth
 │   └── Tutorial.swift              # The four tips over a first round: which is up when, and who gets them
@@ -249,7 +264,9 @@ counts — anonymously, in the open, and with a switch to stop it.
 **What goes out.** Every signal is written out in one place, `Analytics.swift`, so the
 list can be read end to end. A launch. A round started, and whether it was one borough's
 or the whole city's. Each question settled: which neighbourhood, and on which try it was
-found — or that it was never found, which is the signal the whole thing is for. A round
+found — or that it was never found, which is the signal the whole thing is for — and, for a
+wrong answer, what was picked instead. The daily challenge started, finished and put down,
+and how many days in a row that makes. A round
 finished, with the score and how it was made; a round left part-way, and how far it got.
 A borough bought, which rung of the ladder it was and how many rounds it took. Each
 tutorial tip as it comes up, and whether the tips were skipped, finished or asked for

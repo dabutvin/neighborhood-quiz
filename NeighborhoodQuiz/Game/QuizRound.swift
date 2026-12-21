@@ -24,7 +24,7 @@ import Foundation
 /// Fifty is a perfect round. Counting up rather than down, which is the change from the
 /// version before this one: with the goes capped there is a best possible score to climb
 /// towards, and that reads as a score in a way that "the fewest guesses" never quite did.
-struct QuizRound: Equatable {
+struct QuizRound: Equatable, Codable {
     /// How many places a round asks for. Ten is a train ride rather than an evening,
     /// and short enough that a bad start is worth playing out.
     static let questionCount = 10
@@ -60,6 +60,11 @@ struct QuizRound: Equatable {
     /// which is what lets the end of a round be read as a breakdown rather than a single
     /// number with no working shown.
     private(set) var foundOn = [Int](repeating: 0, count: QuizRound.tries)
+
+    /// How each question went, in the order asked: the go that found it, counted from
+    /// nought, or `tries` for one that was never found. `foundOn` adds these up; the
+    /// daily challenge shares them in order.
+    private(set) var marks: [Int] = []
 
     /// How many places were found without a single wrong guess. Not the score, but the
     /// number people actually want to hear about themselves.
@@ -137,6 +142,7 @@ struct QuizRound: Equatable {
             let go = min(triesUsed, QuizRound.tries - 1)
             score += QuizRound.points[min(go, QuizRound.points.count - 1)]
             foundOn[go] += 1
+            marks.append(go)
             found.append(current)
             moveOn()
             return .right
@@ -145,6 +151,7 @@ struct QuizRound: Equatable {
         ruledOut.insert(place)
         guard triesLeft > 0 else {
             missed.append(current)
+            marks.append(QuizRound.tries)
             moveOn()
             return .missed
         }

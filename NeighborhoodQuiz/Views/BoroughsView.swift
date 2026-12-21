@@ -18,6 +18,8 @@ import SwiftUI
 /// offers; the menu is where "Anywhere" lives, and this screen does not repeat it.
 struct BoroughsView: View {
     let bank: Bank
+    /// A borough has just been bought and moved to, and wants a round starting in it.
+    var onUnlock: () -> Void = {}
     var onClose: () -> Void = {}
 
     @Environment(\.colorScheme) private var colorScheme
@@ -241,6 +243,11 @@ struct BoroughsView: View {
                         .foregroundStyle(palette.inkSoft)
                         .monospacedDigit()
                 }
+                if let welcome = welcome(to: borough) {
+                    Text(welcome)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(palette.highlightInk)
+                }
             }
             Spacer(minLength: 8)
             status(for: borough, owned: owned)
@@ -249,6 +256,14 @@ struct BoroughsView: View {
         .padding(.vertical, 13)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(spoken(for: borough, owned: owned))
+    }
+
+    /// That a borough still pays double, while it does. A reason to go back to one that
+    /// was bought and left.
+    private func welcome(to borough: Borough) -> String? {
+        let left = wallet.welcomeLeft(.borough(borough))
+        guard left > 0 else { return nil }
+        return left == 1 ? "double money for 1 more round" : "double money for \(left) more rounds"
     }
 
     /// What the right-hand end of a row says.
@@ -319,6 +334,9 @@ struct BoroughsView: View {
 
     /// Spend the next rung on this borough. Only ever shown when `canBuy` says so,
     /// which is the money and the map together; the wallet checks again underneath.
+    ///
+    /// Buying one goes straight there. It used to leave the player on this screen with a
+    /// Play button to find, and some of them never pressed it.
     private func unlock(_ borough: Borough) -> some View {
         Button {
             // Read before the purchase moves them: the rung this is and what it costs
@@ -327,6 +345,10 @@ struct BoroughsView: View {
             let price = wallet.nextPrice ?? 0
             if bank.buy(borough) {
                 Analytics.record(.boroughBought(borough, rung: rung, price: price, rounds: wallet.rounds))
+                if bank.play(borough) {
+                    Analytics.record(.boroughPicked(.borough(borough), from: "unlock"))
+                    onUnlock()
+                }
             }
         } label: {
             Text("Unlock")
@@ -342,7 +364,8 @@ struct BoroughsView: View {
     private func spoken(for borough: Borough, owned: Bool) -> String {
         let best = wallet.best(for: .borough(borough)).flatMap { $0 > 0 ? $0 : nil }
         let record = best.map { ", best round \(Money.text($0))" } ?? ""
-        return spokenState(for: borough, owned: owned) + record
+        let money = welcome(to: borough).map { ", \($0)" } ?? ""
+        return spokenState(for: borough, owned: owned) + record + money
     }
 
     private func spokenState(for borough: Borough, owned: Bool) -> String {

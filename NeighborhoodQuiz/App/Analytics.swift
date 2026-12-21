@@ -316,10 +316,12 @@ extension AnalyticsSignal {
     /// A round begun, and what it is about: one borough's name, or `anywhere` for a round
     /// drawn from every borough the player has open. `open` is how many that is, which is
     /// how far up the ladder the player playing it has got.
-    static func roundStarted(_ pick: Wallet.Pick, open: Int) -> AnalyticsSignal {
+    /// `welcome` is whether it is one of the first few in a new borough, which are easier
+    /// and pay double.
+    static func roundStarted(_ pick: Wallet.Pick, open: Int, welcome: Bool = false) -> AnalyticsSignal {
         AnalyticsSignal(
             "Round.started",
-            ["where": word(for: pick), "open": String(open)],
+            ["where": word(for: pick), "open": String(open), "welcome": String(welcome)],
             value: Double(open)
         )
     }
@@ -333,7 +335,8 @@ extension AnalyticsSignal {
         _ round: QuizRound,
         pick: Wallet.Pick,
         rounds: Int,
-        newBest: Bool = false
+        newBest: Bool = false,
+        welcome: Bool = false
     ) -> AnalyticsSignal {
         AnalyticsSignal(
             "Round.finished",
@@ -346,7 +349,8 @@ extension AnalyticsSignal {
                 "thirdGo": String(round.foundOn[safe: 2] ?? 0),
                 "missed": String(round.missed.count),
                 "rounds": String(rounds),
-                "newBest": String(newBest)
+                "newBest": String(newBest),
+                "welcome": String(welcome)
             ],
             value: Double(round.score)
         )
@@ -389,6 +393,48 @@ extension AnalyticsSignal {
         )
     }
 
+    /// A wrong answer: which neighbourhood was asked for, and which was picked instead.
+    /// `Place.settled` says a place is hard; this says what it is mistaken for, which is
+    /// the half that can be acted on.
+    static func placeMistaken(_ asked: Place, for picked: Place, go: Int) -> AnalyticsSignal {
+        AnalyticsSignal(
+            "Place.mistaken",
+            [
+                "borough": asked.borough.rawValue,
+                "place": asked.name,
+                "picked": picked.name,
+                "pickedBorough": picked.borough.rawValue,
+                "go": String(go + 1)
+            ]
+        )
+    }
+
+    // MARK: The daily challenge
+
+    /// The day's ten begun, or gone back to part-way.
+    static func dailyStarted(resumed: Bool) -> AnalyticsSignal {
+        AnalyticsSignal("Daily.started", ["resumed": String(resumed)])
+    }
+
+    /// The day's ten played out: the score, and how many days running that makes. The
+    /// streak is the number the challenge is for — whether anybody comes back tomorrow.
+    static func dailyFinished(_ round: QuizRound, streak: Int) -> AnalyticsSignal {
+        AnalyticsSignal(
+            "Daily.finished",
+            [
+                "score": String(round.score),
+                "missed": String(round.missed.count),
+                "streak": String(streak)
+            ],
+            value: Double(round.score)
+        )
+    }
+
+    /// Put down part-way. It is kept, so this is a pause as often as it is a goodbye.
+    static func dailyLeft(_ round: QuizRound) -> AnalyticsSignal {
+        AnalyticsSignal("Daily.left", ["asked": String(round.index)], value: Double(round.index))
+    }
+
     // MARK: The city
 
     /// A borough bought, which rung of the ladder it was, and what it cost. `rounds` is
@@ -408,7 +454,8 @@ extension AnalyticsSignal {
     }
 
     /// What the next round was pointed at — a borough, or the whole city — and from
-    /// where: the row of pills on the menu, or the Play button on the ladder.
+    /// where: the row of pills on the menu, the Play button on the ladder, or `unlock`
+    /// for a borough gone straight to as it was bought.
     static func boroughPicked(_ pick: Wallet.Pick, from source: String) -> AnalyticsSignal {
         AnalyticsSignal("Borough.picked", ["where": word(for: pick), "from": source])
     }

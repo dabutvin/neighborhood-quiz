@@ -314,6 +314,14 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertEqual(missed.value, 0)
     }
 
+    func testAMistakeSaysWhatWasAskedAndWhatWasPicked() {
+        let signal = AnalyticsSignal.placeMistaken(place(0), for: place(1), go: 1)
+        XCTAssertEqual(signal.name, "Place.mistaken")
+        XCTAssertEqual(signal.parameters["place"], place(0).name)
+        XCTAssertEqual(signal.parameters["picked"], place(1).name)
+        XCTAssertEqual(signal.parameters["go"], "2")
+    }
+
     func testABoughtBoroughSaysWhichRungAndWhatItCost() {
         let signal = AnalyticsSignal.boroughBought(.bronx, rung: 2, price: 600, rounds: 31)
 
@@ -344,6 +352,10 @@ final class AnalyticsTests: XCTestCase {
             .roundLeft(QuizRound(asking: [place(0)]), pick: .anywhere),
             .placeSettled(place(0), go: 0, worth: 5),
             .placeSettled(place(1), go: nil, worth: 0),
+            .placeMistaken(place(0), for: place(1), go: 0),
+            .dailyStarted(resumed: true),
+            .dailyFinished(playedRound(), streak: 3),
+            .dailyLeft(QuizRound(asking: [place(0)])),
             .boroughBought(.queens, rung: 1, price: 200, rounds: 4),
             .boroughPicked(.borough(.queens), from: "menu"),
             .boroughsOpened(from: "summary"),

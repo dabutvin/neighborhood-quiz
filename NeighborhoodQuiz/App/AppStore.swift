@@ -59,6 +59,13 @@ enum AppStore {
         return withLink(line, url: url)
     }
 
+    /// What the daily challenge shares: which one, the score, and a square per question.
+    static func dailyText(day: Int, round: QuizRound, url: URL? = AppStore.url) -> String {
+        let line = "\(name), daily challenge #\(Daily.number(of: day)): "
+            + "\(Money.text(round.score)) of \(Money.text(round.perfectScore))"
+        return withLink(line + "\n" + Daily.squares(for: round), url: url)
+    }
+
     /// The plain "try this app" message, from the settings screen.
     static var shareText: String { invitation(url: url) }
 
