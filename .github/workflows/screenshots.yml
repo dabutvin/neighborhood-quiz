@@ -225,6 +225,8 @@ jobs:
           capture 45 menu_city       -quiz-menu-city
           capture 47 menu_new        -quiz-menu-new
           capture 49 daily_over      -quiz-daily-over
+          capture 51 challenge_over  -quiz-challenge-over
+          capture 53 practice        -quiz-practice
 
           xcrun simctl status_bar "$UDID" clear
           xcrun simctl shutdown "$UDID" 2>/dev/null || true

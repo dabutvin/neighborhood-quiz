@@ -64,6 +64,12 @@ targets:
         UILaunchScreen:
           UIColorName: ""
         ITSAppUsesNonExemptEncryption: false
+        # How the challenge page hands a round on to the app. `Challenge.scheme` is the
+        # same word.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.nycneighborhoodsquiz.challenge
+            CFBundleURLSchemes:
+              - nycquiz
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:

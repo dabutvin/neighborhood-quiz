@@ -25,6 +25,11 @@ from the **Boroughs** screen, in any order. The first costs $200 of game money, 
 each one after costs more. There are no in-app purchases; every borough is earned by
 playing.
 
+**How do I challenge a friend?**
+At the end of a round, tap **Challenge** and send the link. It opens the same ten places
+with your score to beat. If your friend does not have the app yet, they should install it
+and then tap the link again. Challenges are for fun and do not pay.
+
 **Where is my progress saved? Will it move to a new phone?**
 On your phone only. There is no account, so your progress does not sync between
 devices. If you restore a new phone from a backup of the old one, your progress comes

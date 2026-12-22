@@ -83,6 +83,18 @@ phone arrives at them on its own, and four days running go through all forty. It
 place after every answer, so closing the app is not a second go; it pays like any other
 round, counts days in a row, and is shared as a row of squares that gives nothing away.
 
+**A round can be sent to a friend.** The Challenge button shares a link with the same ten
+places and the score to beat, all of it in the link: `Challenge.swift` writes it and reads
+it, and there is no server. It opens a page, [`docs/play`](docs/play/index.html), which
+hands the round to the app or sends somebody without it to the App Store. The page is on
+GitHub Pages, which has to be on for this repository — Settings → Pages, `main`, `/docs` —
+or every challenge sent is a dead link. A challenge can be in a borough the friend has not
+bought, and pays nothing, since a sender could open their own.
+
+**Practice** goes over the places a round did not find first try: each is shown on the map
+with what it is next to and which streets run through it, and then they are all asked
+again. `Whereabouts.swift` works the words out from the map, so nothing is written by hand.
+
 **All five boroughs are drawn.** Buying one opens it; the menu then offers each you
 have, and one more thing — "Anywhere" — which draws the ten from every borough you have
 open and draws them all on one map, laid out as they sit and north-up, so getting from
@@ -93,7 +105,7 @@ state today, but the guard stays for the next map that is not drawn yet, whichev
 turns out to be — and when the balance is there and the map is not, it says so and there
 is no button to press.
 
-The end of a round can be shared — the score, and where it was scored — and Settings has
+The end of a round can be shared, as a challenge, and Settings has
 a row to rate the app and one to pass it on. From the third round on, the end of a round
 has a small "Rate the app" link too, straight to the App Store's review form. All of them
 hand over to the phone — its share sheet, or the App Store; nothing is sent by the app
@@ -222,6 +234,8 @@ NeighborhoodQuiz/
 │   ├── Wallet.swift                # The money, the boroughs bought, and what the next round is about
 │   ├── Landmarks.swift             # The best-known places, and when a round sticks to them
 │   ├── Daily.swift                 # The day's ten, worked out from the date, and the days in a row
+│   ├── Challenge.swift             # A round written into a link for a friend, and read back
+│   ├── Whereabouts.swift           # What a place is next to and what runs through it, for practice
 │   ├── Bank.swift                  # The one wallet the app plays with, written down after every change
 │   ├── QuizRound.swift             # Ten places, three tries each, and what the tries are worth
 │   └── Tutorial.swift              # The four tips over a first round: which is up when, and who gets them
@@ -266,7 +280,8 @@ list can be read end to end. A launch. A round started, and whether it was one b
 or the whole city's. Each question settled: which neighbourhood, and on which try it was
 found — or that it was never found, which is the signal the whole thing is for — and, for a
 wrong answer, what was picked instead. The daily challenge started, finished and put down,
-and how many days in a row that makes. A round
+and how many days in a row that makes. A friend's challenge opened, and who won it;
+practice, and how many were found first try after it. A round
 finished, with the score and how it was made; a round left part-way, and how far it got.
 A borough bought, which rung of the ladder it was and how many rounds it took. Each
 tutorial tip as it comes up, and whether the tips were skipped, finished or asked for
