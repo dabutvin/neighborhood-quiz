@@ -27,6 +27,7 @@
     border-radius: 99px; color: var(--ink); font-size: 21px; font-weight: 700; text-decoration: none; }
   a.main { background: var(--ink); border-color: var(--ink); color: var(--paper); }
   a:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
+  .first { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--soft); font-size: 16px; }
   .small { font-size: 14px; color: var(--soft); }
   [hidden] { display: none !important; }
 </style>
@@ -36,9 +37,10 @@
   <h1 id="title">NYC Neighborhoods: Map Quiz</h1>
   <p class="score" id="score" hidden></p>
   <p id="words">Find New York's neighborhoods on a hand-drawn-style map.</p>
+  <p class="first" id="first" hidden><strong>First time?</strong> Get the app, then come back here and tap Play.</p>
   <a class="button main" id="play" hidden>Play in the app</a>
   <a class="button" href="https://apps.apple.com/app/id6812890344">Get the app</a>
-  <p class="small" id="after" hidden>New here? Get the app, then come back to this page and tap Play.</p>
+  <p class="small" id="update" hidden>Already have it, but Play does not open it? Update to the latest version.</p>
   <p class="small">For iPhone and iPad.</p>
 </main>
 <script>
@@ -48,7 +50,7 @@
   function show() {
     var code = location.hash.slice(1);
     var good = /^1[0-5][0-9]([0-4][0-9]{2}){10}[0-9a-f]{4}$/.test(code);
-    ["score", "play", "after"].forEach(function (id) { document.getElementById(id).hidden = !good; });
+    ["score", "first", "play", "update"].forEach(function (id) { document.getElementById(id).hidden = !good; });
     if (!good) return;
     var names = ["Manhattan", "Brooklyn", "Queens", "the Bronx", "Staten Island"];
     var seen = {};
