@@ -35,6 +35,12 @@ twice is a word wasted.
     THE DAILY CHALLENGE
     Ten neighborhoods, the same ten for everybody, once a day. Keep your days in a row going and share how you did without giving away the answers.
 
+    CHALLENGE A FRIEND
+    Send a round to a friend: the same ten places, and your score to beat.
+
+    PRACTICE
+    Go over the ones you missed, with what each is next to and the streets that run through it.
+
     ALL FIVE BOROUGHS
     Get it on the first try for $5, the second for $3, the third for $1. Save up and unlock Brooklyn, Queens, the Bronx and Staten Island, in any order. It is game money: there is nothing to buy.
 
@@ -46,24 +52,13 @@ twice is a word wasted.
 
     For people who live here, people who used to, and people about to visit.
 
-### Add with 1.2
-
-    CHALLENGE A FRIEND
-    Send any round to a friend: the same ten places, and your score to beat.
-
-    PRACTICE
-    Go over the ones you missed, with what each is next to and the streets that run through it.
-
 ## What's New, 1.1
 
     • The daily challenge: ten neighborhoods, the same for everybody, once a day.
-    • New boroughs are friendlier. Your first three rounds in one stick to its best-known places and pay double.
-    • An easier start for new players.
-
-## What's New, 1.2
-
     • Challenge a friend: send them the same ten places and your score to beat.
     • Practice: go over the places you missed, then try them again.
+    • New boroughs are friendlier. Your first three rounds in one stick to its best-known places and pay double.
+    • An easier start for new players.
 
 ## Screenshots
 
