@@ -72,7 +72,7 @@ final class AppStoreTests: XCTestCase {
             XCTAssertNil(AppStore.url)
             XCTAssertNil(AppStore.reviewURL)
             XCTAssertFalse(AppStore.shareText.contains("http"))
-            let line = AppStore.shareText(score: 1, of: 50, borough: "Manhattan")
+            let line = AppStore.shareText(score: 1, of: 50, borough: "Manhattan", url: nil)
             XCTAssertFalse(line.contains("http"))
         }
     }

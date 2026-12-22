@@ -1,6 +1,6 @@
 # NYC Neighborhoods: Map Quiz — Privacy Policy
 
-*Effective December 21, 2026*
+*Effective December 22, 2026*
 
 NYC Neighborhoods: Map Quiz is a game about finding New York's neighborhoods on a map.
 It has no accounts, no ads and no in-app purchases, and it does not ask for your name,
@@ -27,7 +27,8 @@ That count is:
   being left, with its score; which neighborhood each question was about and on which
   try it was found, or that it was not; for a wrong answer, which neighborhood was
   picked instead; the daily challenge being started, finished or left, with its score
-  and how many days in a row it has been played; a borough being bought, and which borough the
+  and how many days in a row it has been played; a friend's challenge being opened,
+  finished or left, with both scores; practice being started, finished or left; a borough being bought, and which borough the
   next round is about; the tutorial tips being shown, skipped, finished or replayed;
   the app asking for a rating; and the Boroughs screen, Settings, the rating page, the
   anonymous-usage switch and **Delete all saved data** being used.
@@ -37,6 +38,11 @@ That count is:
   scrambled (hashed) before it is sent, so the counts from one phone can be told apart
   from another's without saying whose phone it is; and one made fresh each time the app
   is opened.
+
+A challenge you send to a friend is a link with the ten places and your score in it, and
+nothing about you. It opens a web page hosted by GitHub, which handles the visit under
+[its own privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement);
+the places and the score are not sent to it. The page itself counts nothing.
 
 That is everything. There is nothing in it that identifies you: no name, account,
 email, phone number, location, advertising identifier or device identifier, and nothing

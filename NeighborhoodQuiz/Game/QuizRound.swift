@@ -66,6 +66,14 @@ struct QuizRound: Equatable, Codable {
     /// daily challenge shares them in order.
     private(set) var marks: [Int] = []
 
+    /// The places worth going over: never found first, then the ones that took more than
+    /// one try, each in the order asked.
+    var shaky: [Place] {
+        let gone = zip(questions, marks)
+        return gone.filter { $0.1 >= QuizRound.tries }.map(\.0)
+            + gone.filter { (1..<QuizRound.tries).contains($0.1) }.map(\.0)
+    }
+
     /// How many places were found without a single wrong guess. Not the score, but the
     /// number people actually want to hear about themselves.
     var firstTime: Int { foundOn.first ?? 0 }

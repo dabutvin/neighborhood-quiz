@@ -435,6 +435,48 @@ extension AnalyticsSignal {
         AnalyticsSignal("Daily.left", ["asked": String(round.index)], value: Double(round.index))
     }
 
+    // MARK: Challenges and practice
+
+    /// A friend's challenge opened from a link, and whether it was taken up. How many come
+    /// in says whether sending them works, since nothing says when one is sent.
+    static func challengeOpened(accepted: Bool) -> AnalyticsSignal {
+        AnalyticsSignal("Challenge.opened", ["accepted": String(accepted)])
+    }
+
+    /// A challenge played out: both scores, and which was the better.
+    static func challengeFinished(_ round: QuizRound, against score: Int) -> AnalyticsSignal {
+        AnalyticsSignal(
+            "Challenge.finished",
+            [
+                "score": String(round.score),
+                "against": String(score),
+                "outcome": round.score > score ? "won" : round.score == score ? "tied" : "lost"
+            ],
+            value: Double(round.score)
+        )
+    }
+
+    /// Practice begun, on how many places.
+    static func practiceStarted(places: Int) -> AnalyticsSignal {
+        AnalyticsSignal("Practice.started", ["places": String(places)], value: Double(places))
+    }
+
+    /// Practice played out: how many were found first try the second time around, which
+    /// is whether being shown a place teaches it.
+    static func practiceFinished(_ round: QuizRound) -> AnalyticsSignal {
+        AnalyticsSignal(
+            "Practice.finished",
+            ["places": String(round.questions.count), "firstTry": String(round.firstTime)],
+            value: Double(round.firstTime)
+        )
+    }
+
+    /// A challenge or a practice put down part-way. Neither pays, so neither is a
+    /// `Round.left`, which is about rounds worth something.
+    static func unpaidLeft(_ kind: String, _ round: QuizRound) -> AnalyticsSignal {
+        AnalyticsSignal("\(kind).left", ["asked": String(round.index)], value: Double(round.index))
+    }
+
     // MARK: The city
 
     /// A borough bought, which rung of the ladder it was, and what it cost. `rounds` is

@@ -49,13 +49,17 @@ enum AppStore {
     /// `borough` is where the round was played, and it reads as one of two things — a
     /// borough's name, or "across the city" for a round that ran over all of them —
     /// which is why the place comes after a dash rather than after "in".
+    ///
+    /// The link is a `Challenge`, which opens the same ten places, so the line dares
+    /// whoever gets it to do better.
     static func shareText(
         score: Int,
         of perfect: Int,
         borough: String,
-        url: URL? = AppStore.url
+        url: URL?
     ) -> String {
-        let line = "\(Money.text(score)) of \(Money.text(perfect)) on \(name) — \(borough)."
+        let line = "\(Money.text(score)) of \(Money.text(perfect)) on \(name) — \(borough). "
+            + "Same ten places, your turn:"
         return withLink(line, url: url)
     }
 
